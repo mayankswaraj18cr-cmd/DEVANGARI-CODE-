@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>DEVANAGARI — हिंदी कोडिंग आईडीई</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: #0a0e18;
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+    color: #e0e8ff;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px;
+    background: #0e1420;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; color: #ffd86b; letter-spacing: 1px; white-space: nowrap; }
+  header h1 span { color: #9c9cff; }
+  header .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    cursor: pointer; border: none; border-radius: 9px;
+    padding: 7px 14px; font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, #9c9cff, #4a3ad8);
+    color: #f0f0ff;
+    transition: transform .1s ease, box-shadow .15s ease;
+    user-select: none; touch-action: manipulation;
+    font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+  }
+  .btn:hover { box-shadow: 0 0 14px rgba(156,156,255,.6); }
+  .btn:active { transform: scale(.96); }
+  .btn.run { background: linear-gradient(135deg, #9cff6b, #2e7d32); color: #002a00; }
+  .btn.run:hover { box-shadow: 0 0 14px rgba(156,255,107,.6); }
+  .btn.slow { background: linear-gradient(135deg, #ffd86b, #c96a1a); color: #2a1400; }
+  .btn.slow:hover { box-shadow: 0 0 14px rgba(255,216,107,.6); }
+  .btn.small { padding: 6px 10px; font-size: 12px; background: linear-gradient(135deg,#1e2436,#111622); color: #b8c4e0; }
+  .btn.exam { background: linear-gradient(135deg, #ff4d6d, #b3123a); color: #fff0f4; }
+
+  .translit-toggle {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: #8a98b8; cursor: pointer;
+    user-select: none; white-space: nowrap;
+  }
+  .translit-toggle input { cursor: pointer; accent-color: #9c9cff; }
+
+  select.preset {
+    background: #131a28; color: #c8d8f0;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; padding: 6px 10px;
+    font-size: 12px; cursor: pointer;
+    font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+  }
+  select.preset:focus { outline: none; border-color: #9c9cff; }
+
+  /* ---------- Main split ---------- */
+  main {
+    flex: 1; display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+    min-height: 0;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  }
+
+  .pane {
+    background: #0a0e18;
+    display: flex; flex-direction: column;
+    min-height: 0; overflow: hidden;
+  }
+  .pane-header {
+    padding: 7px 12px;
+    background: #0e1420;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px; color: #8a98b8;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .pane-header .badge {
+    background: rgba(156,156,255,0.15); color: #9c9cff;
+    padding: 2px 8px; border-radius: 10px; font-size: 10px;
+  }
+  .pane-header .badge.ok { background: rgba(156,255,107,0.15); color: #9cff6b; }
+  .pane-header .badge.err { background: rgba(255,82,82,0.15); color: #ff8a8a; }
+
+  /* ---------- Keyword bar ---------- */
+  #keywordBar {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    padding: 8px 10px;
+    background: #0e1420;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+    max-height: 96px; overflow-y: auto;
+  }
+  .kw-btn {
+    cursor: pointer; border: none; border-radius: 7px;
+    padding: 5px 9px; font-size: 12px; font-weight: 600;
+    background: rgba(156,156,255,0.15); color: #b8b8ff;
+    border: 1px solid rgba(156,156,255,0.3);
+    user-select: none; touch-action: manipulation;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+  }
+  .kw-btn:hover { background: rgba(156,156,255,0.3); }
+  .kw-btn:active { transform: scale(.95); }
+  .kw-btn.turtle { background: rgba(156,255,107,0.15); color: #9cff6b; border-color: rgba(156,255,107,0.3); }
+  .kw-btn.num { background: rgba(255,216,107,0.15); color: #ffd86b; border-color: rgba(255,216,107,0.3); }
+  .kw-btn.sym { background: rgba(200,200,230,0.1); color: #c8c8e8; border-color: rgba(200,200,230,0.25); }
+
+  /* ---------- Editor ---------- */
+  #codeWrap { position: relative; flex: 1; min-height: 0; }
+  #lineNumbers {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 40px; padding: 12px 5px 12px 0;
+    text-align: right;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 14px; line-height: 1.55;
+    color: #4a5878;
+    background: #080c14;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden;
+    user-select: none;
+    white-space: pre;
+  }
+  #code {
+    position: absolute; left: 40px; right: 0; top: 0; bottom: 0;
+    width: calc(100% - 40px); height: 100%;
+    padding: 12px;
+    background: transparent; color: #e0e8ff;
+    border: none; outline: none; resize: none;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 14px; line-height: 1.55;
+    caret-color: #9cff6b;
+    white-space: pre; overflow: auto;
+    tab-size: 2;
+  }
+  #code::selection { background: rgba(156,255,107,0.3); }
+  #highlightLine {
+    position: absolute; left: 40px; right: 0;
+    height: 21.7px;
+    background: rgba(156,255,107,0.14);
+    border-left: 3px solid #9cff6b;
+    pointer-events: none;
+    display: none;
+    transition: top .06s linear;
+    z-index: 1;
+  }
+
+  /* ---------- Output ---------- */
+  #output {
+    flex: 1; overflow-y: auto;
+    padding: 10px 12px;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 13px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+    min-height: 0;
+  }
+  #output .line { color: #c8d8f0; }
+  #output .error {
+    color: #ff8a8a; background: rgba(255,82,82,0.1);
+    padding: 6px 8px; border-radius: 6px;
+    border-left: 3px solid #ff5252; margin: 4px 0;
+    display: block;
+  }
+  #output .success { color: #9cff6b; }
+  #output .info { color: #8a98b8; font-style: italic; }
+  #output .prompt { color: #ffd86b; }
+
+  /* ---------- Canvas ---------- */
+  #canvasPane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #turtleCanvas {
+    flex: 1; width: 100%; background: #060810;
+    display: block; min-height: 0;
+  }
+  #varsPanel {
+    padding: 6px 12px;
+    background: #0e1420;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-family: monospace; font-size: 12px;
+    color: #8a98b8;
+    max-height: 68px; overflow-y: auto;
+    flex-shrink: 0;
+  }
+  #varsPanel .var { display: inline-block; margin-right: 12px; }
+  #varsPanel .var b { color: #9cff6b; }
+
+  /* ---------- Status ---------- */
+  #statusBar {
+    padding: 5px 16px;
+    background: #0e1420;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px; color: #8a98b8;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  #statusBar .ok { color: #9cff6b; }
+  #statusBar .err { color: #ff8a8a; }
+
+  /* ---------- Exam overlay ---------- */
+  #examBanner {
+    position: fixed; inset: 0;
+    background: rgba(10, 14, 24, 0.96);
+    display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; padding: 30px; text-align: center;
+  }
+  #examBanner.active { display: flex; }
+  #examBanner h2 { color: #ff4d6d; font-size: 26px; margin-bottom: 12px; }
+  #examBanner p { color: #8a98b8; max-width: 400px; margin-bottom: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>DEVANAGARI <span>— हिंदी कोडिंग आईडीई</span></h1>
+    <div class="actions">
+      <select class="preset" id="presetSelect">
+        <option value="">उदाहरण चुनें…</option>
+        <option value="hello">१. नमस्ते और गणित</option>
+        <option value="table">२. पहाड़ा जनरेटर</option>
+        <option value="square">३. रंगीन वर्ग</option>
+      </select>
+      <label class="translit-toggle">
+        <input type="checkbox" id="translitToggle">
+        हिंग्लिश टाइपिंग
+      </label>
+      <button class="btn run" id="runBtn">▶ चलाएं</button>
+      <button class="btn slow" id="slowBtn">🐢 धीरे चलाएं</button>
+      <button class="btn small" id="clearBtn">साफ़ करें</button>
+      <button class="btn small exam" id="examBtn">🔒 परीक्षा मोड</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: editor -->
+    <div class="pane">
+      <div class="pane-header">
+        <span>संपादक</span>
+        <span class="badge">केवल हिंदी</span>
+      </div>
+      <div id="keywordBar"></div>
+      <div id="codeWrap">
+        <div id="lineNumbers">1</div>
+        <div id="highlightLine"></div>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="यहाँ हिंदी में कोड लिखें…"></textarea>
+      </div>
+    </div>
+
+    <!-- RIGHT: canvas + output -->
+    <div class="pane">
+      <div class="pane-header">
+        <span>कछुआ चित्रकला</span>
+        <span class="badge" id="statusBadge">तैयार</span>
+      </div>
+      <div id="canvasPane">
+        <canvas id="turtleCanvas"></canvas>
+      </div>
+      <div id="varsPanel">चर: —</div>
+      <div class="pane-header" style="border-top:1px solid rgba(255,255,255,0.06);">
+        <span>आउटपुट</span>
+      </div>
+      <div id="output"></div>
+    </div>
+  </main>
+
+  <div id="statusBar">
+    <span id="statusText">तैयार — कोड लिखें और "चलाएं" दबाएं</span>
+    <span id="lineColInfo">पंक्ति 1, स्तंभ 1</span>
+  </div>
+</div>
+
+<div id="examBanner">
+  <h2>🔒 परीक्षा मोड सक्रिय</h2>
+  <p>बाहरी नेविगेशन और कॉपी-पेस्ट अक्षम हैं। केवल कोडिंग की अनुमति है।</p>
+  <button class="btn exam" id="examExitBtn">परीक्षा मोड से बाहर निकलें</button>
+</div>
+
+<script>
+/* ============================================================
+ * DEVANAGARI INTERPRETER — embedded engine
+ * Lexer → Parser → Evaluator + Turtle Graphics
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  // ---------- Tokens ----------
+  const T = {
+    NUMBER:'NUMBER', STRING:'STRING', IDENT:'IDENT', KEYWORD:'KEYWORD',
+    OP:'OP', NEWLINE:'NEWLINE', EOF:'EOF',
+    LPAREN:'LPAREN', RPAREN:'RPAREN', LBRACE:'LBRACE', RBRACE:'RBRACE',
+    COMMA:'COMMA'
+  };
+
+  const KEYWORDS = {
+    'मान':'VAR', 'लिखें':'PRINT', 'पूछें':'INPUT',
+    'अगर':'IF', 'अन्यथा':'ELSE', 'जब':'WHILE', 'तक':'WHILE_TAIL',
+    'दोहराएं':'REPEAT', 'कार्य':'FUNC', 'वापस':'RETURN',
+    'सूची':'LIST', 'सत्य':'TRUE', 'असत्य':'FALSE',
+    'और':'AND', 'या':'OR', 'नहीं':'NOT', 'बार':'TIMES'
+  };
+
+  const TURTLE_KEYWORDS = new Set([
+    'आगे','पीछे','दाएं','बाएं','रंग','साफ'
+  ]);
+
+  // Banned English keyword set (lowercase)
+  const BANNED_ENGLISH = new Set([
+    'if','else','elif','print','for','while','def','function','var','let','const',
+    'return','class','import','from','require','eval','fetch','xmlhttprequest',
+    'http','https','www','com','org','net','in','io','ftp','ws','wss','document',
+    'window','globalthis','process','settimeout','setinterval','promise','async',
+    'await','try','catch','throw','new','this','super','extends','export','default',
+    'alert','prompt','console','script','link','iframe'
+  ]);
+
+  const BANNED_URL_PATTERNS = [
+    /https?:\/\//i, /ftp:\/\//i, /wss?:\/\//i,
+    /www\./i, /\.com\b/i, /\.org\b/i, /\.net\b/i, /\.in\b/i, /\.io\b/i
+  ];
+
+  // Devanagari digits → ASCII
+  const DEV_DIGITS = {
+    '०':'0','१':'1','२':'2','३':'3','४':'4',
+    '५':'5','६':'6','७':'7','८':'8','९':'9'
+  };
+  function normalizeDigits(s) {
+    let out = '';
+    for (const ch of s) out += DEV_DIGITS[ch] || ch;
+    return out;
+  }
+
+  // Colors mapping for turtle
+  const COLOR_MAP = {
+    'लाल': '#ff5252',
+    'नीला': '#4d8dff',
+    'हरा': '#4caf50',
+    'काला': '#000000',
+    'पीला': '#ffd600',
+    'सफेद': '#ffffff',
+    'नारंगी': '#ff9800',
+    'गुलाबी': '#ff69b4',
+    'बैंगनी': '#9c27b0',
+    'भूरा': '#8d6e63'
+  };
+
+  class HindiError extends Error {
+    constructor(message, line) {
+      super(message);
+      this.line = line || 0;
+      this.hindiMessage = message;
+    }
+  }
+
+  // ============================================================
+  // LEXER
+  // ============================================================
+  class Lexer {
+    constructor(src) {
+      this.src = src;
+      this.pos = 0;
+      this.line = 1;
+      this.col = 1;
+      this.tokens = [];
+    }
+    peek(o = 0) { return this.src[this.pos + o] || ''; }
+    advance() {
+      const c = this.src[this.pos++];
+      if (c === '\n') { this.line++; this.col = 1; } else { this.col++; }
+      return c;
+    }
+    tokenize() {
+      while (this.pos < this.src.length) {
+        const ch = this.peek();
+        if (ch === ' ' || ch === '\t' || ch === '\r') { this.advance(); continue; }
+        if (ch === '\n') {
+          this.advance();
+          this.tokens.push({ type: T.NEWLINE, value: '\n', line: this.line - 1, col: this.col });
+          continue;
+        }
+        // comment //
+        if (ch === '/' && this.peek(1) === '/') {
+          while (this.pos < this.src.length && this.peek() !== '\n') this.advance();
+          continue;
+        }
+        // comment टिप्पणी
+        if (ch === 'ट' && this.src.startsWith('टिप्पणी', this.pos)) {
+          while (this.pos < this.src.length && this.peek() !== '\n') this.advance();
+          continue;
+        }
+        // string
+        if (ch === '"' || ch === "'") { this.readString(ch); continue; }
+        // number (Devanagari or ASCII)
+        if (/[0-9]/.test(ch) || /[०-९]/.test(ch)) { this.readNumber(); continue; }
+        // Devanagari identifier / keyword
+        if (/[\u0900-\u097F]/.test(ch)) { this.readIdentifier(); continue; }
+        // ASCII letter → banned
+        if (/[a-zA-Z_]/.test(ch)) { this.readEnglishBlock(); continue; }
+        this.readOperator();
+      }
+      this.tokens.push({ type: T.EOF, value: '', line: this.line, col: this.col });
+      return this.tokens;
+    }
+    readString(q) {
+      const sl = this.line, sc = this.col;
+      this.advance();
+      let v = '';
+      while (this.pos < this.src.length && this.peek() !== q) {
+        if (this.peek() === '\\') {
+          this.advance();
+          const e = this.advance();
+          v += e === 'n' ? '\n' : e === 't' ? '\t' : e;
+        } else {
+          v += this.advance();
+        }
+      }
+      if (this.peek() !== q) {
+        throw new HindiError(`त्रुटि (पंक्ति ${sl}): स्ट्रिंग बंद नहीं हुई। कृपया बंद उद्धरण जोड़ें।`, sl);
+      }
+      this.advance();
+      this.tokens.push({ type: T.STRING, value: v, line: sl, col: sc });
+    }
+    readNumber() {
+      const sl = this.line, sc = this.col;
+      let v = '';
+      while (/[0-9०-९]/.test(this.peek())) v += this.advance();
+      if (this.peek() === '.' && /[0-9०-९]/.test(this.peek(1))) {
+        v += this.advance();
+        while (/[0-9०-९]/.test(this.peek())) v += this.advance();
+      }
+      this.tokens.push({ type: T.NUMBER, value: parseFloat(normalizeDigits(v)), line: sl, col: sc });
+    }
+    readIdentifier() {
+      const sl = this.line, sc = this.col;
+      let v = '';
+      while (/[\u0900-\u097F]/.test(this.peek()) || /[0-9]/.test(this.peek()) || this.peek() === '_') {
+        v += this.advance();
+      }
+      if (KEYWORDS[v]) {
+        this.tokens.push({ type: T.KEYWORD, value: KEYWORDS[v], raw: v, line: sl, col: sc });
+      } else if (TURTLE_KEYWORDS.has(v)) {
+        this.tokens.push({ type: T.KEYWORD, value: 'TURTLE', raw: v, line: sl, col: sc });
+      } else {
+        this.tokens.push({ type: T.IDENT, value: v, line: sl, col: sc });
+      }
+    }
+    readEnglishBlock() {
+      const sl = this.line, sc = this.col;
+      let v = '';
+      while (/[a-zA-Z0-9_]/.test(this.peek())) v += this.advance();
+      for (const re of BANNED_URL_PATTERNS) {
+        if (re.test(v)) {
+          throw new HindiError(
+            `त्रुटि (पंक्ति ${sl}): वेबसाइट/URL (${v}) का उपयोग वर्जित है। यह ऐप पूर्णतः ऑफ़लाइन है।`, sl);
+        }
+      }
+      if (BANNED_ENGLISH.has(v.toLowerCase())) {
+        throw new HindiError(
+          `त्रुटि (पंक्ति ${sl}): अंग्रेजी शब्द "${v}" वर्जित है। कृपया हिंदी का प्रयोग करें (जैसे "मान", "लिखें", "अगर")।`, sl);
+      }
+      throw new HindiError(
+        `त्रुटि (पंक्ति ${sl}): अंग्रेजी अक्षर "${v}" वर्जित हैं। कृपया केवल देवनागरी (हिंदी) का प्रयोग करें।`, sl);
+    }
+    readOperator() {
+      const sl = this.line, sc = this.col;
+      const ch = this.advance();
+      const two = ch + this.peek();
+      if (two === '==' || two === '!=' || two === '<=' || two === '>=' ||
+          two === '&&' || two === '||' || two === '**') {
+        this.advance();
+        this.tokens.push({ type: T.OP, value: two, line: sl, col: sc });
+        return;
+      }
+      const singles = {
+        '+':T.OP, '-':T.OP, '*':T.OP, '/':T.OP, '%':T.OP,
+        '=':T.OP, '<':T.OP, '>':T.OP, '!':T.OP,
+        '(':T.LPAREN, ')':T.RPAREN,
+        '{':T.LBRACE, '}':T.RBRACE,
+        ',':T.COMMA
+      };
+      if (singles[ch]) {
+        this.tokens.push({ type: singles[ch], value: ch, line: sl, col: sc });
+        return;
+      }
+      throw new HindiError(`त्रुटि (पंक्ति ${sl}): अज्ञात चिह्न "${ch}"।`, sl);
+    }
+  }
+
+  // ============================================================
+  // PARSER
+  // ============================================================
+  class Parser {
+    constructor(tokens) { this.tokens = tokens; this.pos = 0; }
+    peek(o = 0) { return this.tokens[this.pos + o] || { type: T.EOF }; }
+    advance() { return this.tokens[this.pos++]; }
+    expect(type, msg) {
+      const t = this.peek();
+      if (t.type !== type) {
+        throw new HindiError(`त्रुटि (पंक्ति ${t.line}): ${msg || 'अपेक्षित ' + type + ' नहीं मिला।'}`, t.line);
+      }
+      return this.advance();
+    }
+    skipNewlines() { while (this.peek().type === T.NEWLINE) this.advance(); }
+    skipNewlinesAndSeps() {
+      while (this.peek().type === T.NEWLINE || (this.peek().type === T.OP && this.peek().value === ';')) this.advance();
+    }
+
+    parse() {
+      const body = [];
+      this.skipNewlinesAndSeps();
+      while (this.peek().type !== T.EOF) {
+        body.push(this.parseStatement());
+        this.skipNewlinesAndSeps();
+      }
+      return { type: 'Program', body };
+    }
+
+    parseStatement() {
+      const tok = this.peek();
+
+      if (tok.type === T.KEYWORD) {
+        switch (tok.value) {
+          case 'VAR': return this.parseVarDecl();
+          case 'PRINT': return this.parsePrint();
+          case 'INPUT': return this.parseInput();
+          case 'IF': return this.parseIf();
+          case 'WHILE': return this.parseWhile();
+          case 'REPEAT': return this.parseRepeat();
+          case 'FUNC': return this.parseFunc();
+          case 'RETURN': return this.parseReturn();
+          case 'TURTLE': return this.parseTurtle();
+        }
+      }
+
+      // assignment or expression statement
+      const expr = this.parseExpression();
+      if (this.peek().type === T.OP && this.peek().value === '=') {
+        this.advance();
+        const value = this.parseExpression();
+        if (expr.type !== 'Identifier') {
+          throw new HindiError(`त्रुटि (पंक्ति ${tok.line}): केवल चर को मान दिया जा सकता है।`, tok.line);
+        }
+        return { type: 'Assign', name: expr.name, value, line: tok.line };
+      }
+      return { type: 'ExpressionStatement', expr, line: tok.line };
+    }
+
+    parseVarDecl() {
+      const kw = this.advance();
+      const nameTok = this.expect(T.IDENT, 'चर का नाम (हिंदी में) अपेक्षित है।');
+      this.expect(T.OP, '"=" अपेक्षित है।');
+      const value = this.parseExpression();
+      return { type: 'VarDecl', name: nameTok.value, value, line: kw.line };
+    }
+
+    parsePrint() {
+      const kw = this.advance();
+      const args = [this.parseExpression()];
+      while (this.peek().type === T.COMMA) {
+        this.advance();
+        args.push(this.parseExpression());
+      }
+      return { type: 'Print', args, line: kw.line };
+    }
+
+    parseInput() {
+      const kw = this.advance();
+      let prompt = null;
+      if (this.peek().type === T.STRING) prompt = this.advance().value;
+      return { type: 'Input', prompt, line: kw.line };
+    }
+
+    parseIf() {
+      const kw = this.advance();
+      let cond;
+      if (this.peek().type === T.LPAREN) {
+        this.advance();
+        cond = this.parseExpression();
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+      } else {
+        cond = this.parseExpression();
+      }
+      this.skipNewlines();
+      this.expect(T.LBRACE, 'अगर के बाद "{" अपेक्षित है।');
+      this.skipNewlinesAndSeps();
+      const thenBody = [];
+      while (this.peek().type !== T.RBRACE && this.peek().type !== T.EOF) {
+        thenBody.push(this.parseStatement());
+        this.skipNewlinesAndSeps();
+      }
+      this.expect(T.RBRACE, '"}" अपेक्षित है।');
+
+      let elseBody = null;
+      const savePos = this.pos;
+      this.skipNewlinesAndSeps();
+      if (this.peek().type === T.KEYWORD && this.peek().value === 'ELSE') {
+        this.advance();
+        this.skipNewlines();
+        this.expect(T.LBRACE, 'अन्यथा के बाद "{" अपेक्षित है।');
+        this.skipNewlinesAndSeps();
+        elseBody = [];
+        while (this.peek().type !== T.RBRACE && this.peek().type !== T.EOF) {
+          elseBody.push(this.parseStatement());
+          this.skipNewlinesAndSeps();
+        }
+        this.expect(T.RBRACE, '"}" अपेक्षित है।');
+      } else {
+        this.pos = savePos;
+      }
+      return { type: 'If', cond, thenBody, elseBody, line: kw.line };
+    }
+
+    parseWhile() {
+      const kw = this.advance();
+      if (this.peek().type === T.KEYWORD && this.peek().value === 'WHILE_TAIL') this.advance();
+      let cond;
+      if (this.peek().type === T.LPAREN) {
+        this.advance();
+        cond = this.parseExpression();
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+      } else {
+        cond = this.parseExpression();
+      }
+      this.skipNewlines();
+      this.expect(T.LBRACE, 'जब तक के बाद "{" अपेक्षित है।');
+      this.skipNewlinesAndSeps();
+      const body = [];
+      while (this.peek().type !== T.RBRACE && this.peek().type !== T.EOF) {
+        body.push(this.parseStatement());
+        this.skipNewlinesAndSeps();
+      }
+      this.expect(T.RBRACE, '"}" अपेक्षित है।');
+      return { type: 'While', cond, body, line: kw.line };
+    }
+
+    parseRepeat() {
+      const kw = this.advance();
+      let count;
+      if (this.peek().type === T.LPAREN) {
+        this.advance();
+        count = this.parseExpression();
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+      } else {
+        count = this.parseExpression();
+      }
+      if (this.peek().type === T.KEYWORD && this.peek().value === 'TIMES') this.advance();
+      this.skipNewlines();
+      this.expect(T.LBRACE, 'दोहराएं के बाद "{" अपेक्षित है।');
+      this.skipNewlinesAndSeps();
+      const body = [];
+      while (this.peek().type !== T.RBRACE && this.peek().type !== T.EOF) {
+        body.push(this.parseStatement());
+        this.skipNewlinesAndSeps();
+      }
+      this.expect(T.RBRACE, '"}" अपेक्षित है।');
+      return { type: 'Repeat', count, body, line: kw.line };
+    }
+
+    parseFunc() {
+      const kw = this.advance();
+      const nameTok = this.expect(T.IDENT, 'कार्य का नाम अपेक्षित है।');
+      const params = [];
+      if (this.peek().type === T.LPAREN) {
+        this.advance();
+        while (this.peek().type !== T.RPAREN) {
+          const p = this.expect(T.IDENT, 'पैरामीटर नाम अपेक्षित है।');
+          params.push(p.value);
+          if (this.peek().type === T.COMMA) this.advance();
+        }
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+      }
+      this.skipNewlines();
+      this.expect(T.LBRACE, 'कार्य के बाद "{" अपेक्षित है।');
+      this.skipNewlinesAndSeps();
+      const body = [];
+      while (this.peek().type !== T.RBRACE && this.peek().type !== T.EOF) {
+        body.push(this.parseStatement());
+        this.skipNewlinesAndSeps();
+      }
+      this.expect(T.RBRACE, '"}" अपेक्षित है।');
+      return { type: 'FuncDecl', name: nameTok.value, params, body, line: kw.line };
+    }
+
+    parseReturn() {
+      const kw = this.advance();
+      let value = null;
+      if (this.peek().type !== T.NEWLINE && this.peek().type !== T.EOF &&
+          this.peek().type !== T.RBRACE && this.peek().type !== T.OP) {
+        value = this.parseExpression();
+      }
+      return { type: 'Return', value, line: kw.line };
+    }
+
+    parseTurtle() {
+      const kw = this.advance();
+      const name = kw.raw;
+      const args = [];
+      if (this.peek().type === T.LPAREN) {
+        this.advance();
+        while (this.peek().type !== T.RPAREN) {
+          args.push(this.parseExpression());
+          if (this.peek().type === T.COMMA) this.advance();
+        }
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+      }
+      return { type: 'TurtleCmd', name, args, line: kw.line };
+    }
+
+    // ---------- Expressions ----------
+    parseExpression() { return this.parseOr(); }
+    parseOr() {
+      let left = this.parseAnd();
+      while (this.peek().type === T.KEYWORD && this.peek().value === 'OR') {
+        this.advance();
+        const right = this.parseAnd();
+        left = { type: 'BinOp', op: '||', left, right };
+      }
+      return left;
+    }
+    parseAnd() {
+      let left = this.parseNot();
+      while (this.peek().type === T.KEYWORD && this.peek().value === 'AND') {
+        this.advance();
+        const right = this.parseNot();
+        left = { type: 'BinOp', op: '&&', left, right };
+      }
+      return left;
+    }
+    parseNot() {
+      if (this.peek().type === T.KEYWORD && this.peek().value === 'NOT') {
+        this.advance();
+        return { type: 'UnaryOp', op: '!', operand: this.parseNot() };
+      }
+      return this.parseComparison();
+    }
+    parseComparison() {
+      let left = this.parseAdditive();
+      while (this.peek().type === T.OP &&
+             ['==','!=','<','>','<=','>='].includes(this.peek().value)) {
+        const op = this.advance().value;
+        const right = this.parseAdditive();
+        left = { type: 'BinOp', op, left, right };
+      }
+      return left;
+    }
+    parseAdditive() {
+      let left = this.parseMultiplicative();
+      while (this.peek().type === T.OP && ['+','-'].includes(this.peek().value)) {
+        const op = this.advance().value;
+        const right = this.parseMultiplicative();
+        left = { type: 'BinOp', op, left, right };
+      }
+      return left;
+    }
+    parseMultiplicative() {
+      let left = this.parsePower();
+      while (this.peek().type === T.OP && ['*','/','%'].includes(this.peek().value)) {
+        const op = this.advance().value;
+        const right = this.parsePower();
+        left = { type: 'BinOp', op, left, right };
+      }
+      return left;
+    }
+    parsePower() {
+      let left = this.parseUnary();
+      if (this.peek().type === T.OP && this.peek().value === '**') {
+        this.advance();
+        const right = this.parsePower();
+        return { type: 'BinOp', op: '**', left, right };
+      }
+      return left;
+    }
+    parseUnary() {
+      if (this.peek().type === T.OP && ['-','!'].includes(this.peek().value)) {
+        const op = this.advance().value;
+        return { type: 'UnaryOp', op, operand: this.parseUnary() };
+      }
+      return this.parsePostfix();
+    }
+    parsePostfix() {
+      let expr = this.parsePrimary();
+      while (true) {
+        if (this.peek().type === T.LPAREN) {
+          this.advance();
+          const args = [];
+          while (this.peek().type !== T.RPAREN) {
+            args.push(this.parseExpression());
+            if (this.peek().type === T.COMMA) this.advance();
+          }
+          this.expect(T.RPAREN, '")" अपेक्षित है।');
+          expr = { type: 'Call', callee: expr, args };
+        } else {
+          break;
+        }
+      }
+      return expr;
+    }
+    parsePrimary() {
+      const tok = this.peek();
+      if (tok.type === T.NUMBER) { this.advance(); return { type: 'Literal', value: tok.value }; }
+      if (tok.type === T.STRING) { this.advance(); return { type: 'Literal', value: tok.value }; }
+      if (tok.type === T.KEYWORD && tok.value === 'TRUE') { this.advance(); return { type: 'Literal', value: true }; }
+      if (tok.type === T.KEYWORD && tok.value === 'FALSE') { this.advance(); return { type: 'Literal', value: false }; }
+      if (tok.type === T.KEYWORD && tok.value === 'LIST') {
+        this.advance();
+        const items = [];
+        if (this.peek().type === T.LPAREN) {
+          this.advance();
+          while (this.peek().type !== T.RPAREN) {
+            items.push(this.parseExpression());
+            if (this.peek().type === T.COMMA) this.advance();
+          }
+          this.expect(T.RPAREN, '")" अपेक्षित है।');
+        }
+        return { type: 'ListLiteral', items };
+      }
+      if (tok.type === T.IDENT) { this.advance(); return { type: 'Identifier', name: tok.value }; }
+      if (tok.type === T.LPAREN) {
+        this.advance();
+        const expr = this.parseExpression();
+        this.expect(T.RPAREN, '")" अपेक्षित है।');
+        return expr;
+      }
+      throw new HindiError(`त्रुटि (पंक्ति ${tok.line}): अप्रत्याशित प्रतीक "${tok.value || tok.type}"।`, tok.line);
+    }
+  }
+
+  // ============================================================
+  // EVALUATOR
+  // ============================================================
+  class ReturnSignal { constructor(v) { this.value = v; } }
+
+  class Evaluator {
+    constructor(options = {}) {
+      this.variables = {};
+      this.functions = {};
+      this.output = [];
+      this.steps = 0;
+      this.maxSteps = options.maxSteps || 2_000_000;
+      this.maxDepth = options.maxDepth || 200;
+      this.depth = 0;
+      this.turtle = options.turtle || null;
+      this.line = 0;
+      this.onStep = options.onStep || null;
+      this.onPrint = options.onPrint || null;
+    }
+    tick(line) {
+      this.steps++;
+      if (this.steps > this.maxSteps) {
+        throw new HindiError(`त्रुटि (पंक्ति ${line}): कार्यक्रम बहुत लंबा चल रहा है (अनंत लूप संभव)।`, line);
+      }
+      this.line = line;
+      if (this.onStep) this.onStep(line, Object.assign({}, this.variables));
+    }
+    run(ast) {
+      this.execBlock(ast.body);
+      return this.output;
+    }
+    execBlock(body) {
+      for (const stmt of body) this.execStatement(stmt);
+    }
+    execStatement(stmt) {
+      switch (stmt.type) {
+        case 'VarDecl':
+        case 'Assign': {
+          this.tick(stmt.line);
+          this.variables[stmt.name] = this.evalExpr(stmt.value);
+          break;
+        }
+        case 'Print': {
+          this.tick(stmt.line);
+          const vals = stmt.args.map(a => this.stringify(this.evalExpr(a)));
+          const text = vals.join(' ');
+          this.output.push(text);
+          if (this.onPrint) this.onPrint(text);
+          break;
+        }
+        case 'Input': {
+          this.tick(stmt.line);
+          let promptText = stmt.prompt || '';
+          let val = '';
+          try {
+            val = global.prompt(promptText) || '';
+          } catch (e) {
+            val = '';
+          }
+          this.variables['__input__'] = val;
+          break;
+        }
+        case 'If': {
+          this.tick(stmt.line);
+          if (this.truthy(this.evalExpr(stmt.cond))) {
+            this.execBlock(stmt.thenBody);
+          } else if (stmt.elseBody) {
+            this.execBlock(stmt.elseBody);
+          }
+          break;
+        }
+        case 'While': {
+          this.tick(stmt.line);
+          let guard = 0;
+          while (this.truthy(this.evalExpr(stmt.cond))) {
+            this.execBlock(stmt.body);
+            if (++guard > 1000000) {
+              throw new HindiError(`त्रुटि (पंक्ति ${stmt.line}): जब तक लूप बहुत लंबा चल रहा है।`, stmt.line);
+            }
+          }
+          break;
+        }
+        case 'Repeat': {
+          this.tick(stmt.line);
+          const n = Math.floor(Number(this.evalExpr(stmt.count)));
+          if (!isFinite(n) || n < 0) {
+            throw new HindiError(`त्रुटि (पंक्ति ${stmt.line}): दोहराएं के लिए अमान्य संख्या।`, stmt.line);
+          }
+          for (let i = 0; i < n; i++) {
+            this.variables['__index__'] = i;
+            this.execBlock(stmt.body);
+          }
+          break;
+        }
+        case 'FuncDecl': {
+          this.tick(stmt.line);
+          this.functions[stmt.name] = { params: stmt.params, body: stmt.body };
+          break;
+        }
+        case 'Return': {
+          this.tick(stmt.line);
+          const value = stmt.value ? this.evalExpr(stmt.value) : null;
+          throw new ReturnSignal(value);
+        }
+        case 'TurtleCmd': {
+          this.tick(stmt.line);
+          this.execTurtle(stmt);
+          break;
+        }
+        case 'ExpressionStatement': {
+          this.tick(stmt.line);
+          this.evalExpr(stmt.expr);
+          break;
+        }
+        default:
+          throw new HindiError(`त्रुटि (पंक्ति ${stmt.line}): अज्ञात कथन प्रकार।`, stmt.line);
+      }
+    }
+
+    execTurtle(stmt) {
+      const t = this.turtle;
+      if (!t) return;
+      const args = stmt.args.map(a => this.evalExpr(a));
+      switch (stmt.name) {
+        case 'आगे': t.forward(Number(args[0] || 0)); break;
+        case 'पीछे': t.forward(-Number(args[0] || 0)); break;
+        case 'दाएं': t.right(Number(args[0] || 0)); break;
+        case 'बाएं': t.left(Number(args[0] || 0)); break;
+        case 'रंग': {
+          const cname = String(args[0] || 'काला');
+          t.setColor(COLOR_MAP[cname] || '#ffffff');
+          break;
+        }
+        case 'साफ': t.clear(); break;
+      }
+    }
+
+    evalExpr(expr) {
+      switch (expr.type) {
+        case 'Literal': return expr.value;
+        case 'Identifier': {
+          if (expr.name === '__input__') return this.variables['__input__'] || '';
+          if (expr.name === '__index__') return this.variables['__index__'] || 0;
+          if (expr.name in this.variables) return this.variables[expr.name];
+          throw new HindiError(`त्रुटि (पंक्ति ${this.line}): चर "${expr.name}" परिभाषित नहीं है।`, this.line);
+        }
+        case 'BinOp': return this.evalBinOp(expr);
+        case 'UnaryOp': {
+          const v = this.evalExpr(expr.operand);
+          if (expr.op === '-') return -v;
+          if (expr.op === '!') return !this.truthy(v);
+          return v;
+        }
+        case 'Call': return this.evalCall(expr);
+        case 'ListLiteral': return expr.items.map(i => this.evalExpr(i));
+        default:
+          throw new HindiError(`त्रुटि (पंक्ति ${this.line}): अज्ञात अभिव्यक्ति।`, this.line);
+      }
+    }
+
+    evalBinOp(expr) {
+      const l = this.evalExpr(expr.left);
+      const r = this.evalExpr(expr.right);
+      switch (expr.op) {
+        case '+':
+          if (typeof l === 'string' || typeof r === 'string') return this.stringify(l) + this.stringify(r);
+          return l + r;
+        case '-': return l - r;
+        case '*': return l * r;
+        case '/':
+          if (r === 0) throw new HindiError(`त्रुटि (पंक्ति ${this.line}): शून्य से भाग नहीं हो सकता।`, this.line);
+          return l / r;
+        case '%': return l % r;
+        case '**': return Math.pow(l, r);
+        case '==': return l === r;
+        case '!=': return l !== r;
+        case '<': return l < r;
+        case '>': return l > r;
+        case '<=': return l <= r;
+        case '>=': return l >= r;
+        case '&&': return this.truthy(l) && this.truthy(r);
+        case '||': return this.truthy(l) || this.truthy(r);
+        default:
+          throw new HindiError(`त्रुटि (पंक्ति ${this.line}): अज्ञात ऑपरेटर "${expr.op}"।`, this.line);
+      }
+    }
+
+    evalCall(expr) {
+      if (expr.callee.type !== 'Identifier') {
+        throw new HindiError(`त्रुटि (पंक्ति ${this.line}): केवल फ़ंक्शन को कॉल किया जा सकता है।`, this.line);
+      }
+      const name = expr.callee.name;
+      // built-ins
+      if (name === 'लंबाई') {
+        const a = this.evalExpr(expr.args[0]);
+        return Array.isArray(a) ? a.length : String(a).length;
+      }
+      if (name === 'पूर्णांक') return Math.floor(Number(this.evalExpr(expr.args[0])));
+      if (name === 'वर्गमूल') return Math.sqrt(Number(this.evalExpr(expr.args[0])));
+      if (name === 'निरपेक्ष') return Math.abs(Number(this.evalExpr(expr.args[0])));
+      if (name === 'संख्या') return Number(this.evalExpr(expr.args[0]));
+      if (name === 'पाठ') return this.stringify(this.evalExpr(expr.args[0]));
+
+      const fn = this.functions[name];
+      if (!fn) {
+        throw new HindiError(`त्रुटि (पंक्ति ${this.line}): फ़ंक्शन "${name}" परिभाषित नहीं है।`, this.line);
+      }
+      if (this.depth >= this.maxDepth) {
+        throw new HindiError(`त्रुटि (पंक्ति ${this.line}): फ़ंक्शन कॉल बहुत गहरे (स्टैक ओवरफ़्लो)।`, this.line);
+      }
+      const args = expr.args.map(a => this.evalExpr(a));
+      if (args.length !== fn.params.length) {
+        throw new HindiError(`त्रुटि (पंक्ति ${this.line}): फ़ंक्शन "${name}" को ${fn.params.length} तर्क चाहिए।`, this.line);
+      }
+      const saved = Object.assign({}, this.variables);
+      for (let i = 0; i < fn.params.length; i++) this.variables[fn.params[i]] = args[i];
+      this.depth++;
+      try {
+        this.execBlock(fn.body);
+        return null;
+      } catch (e) {
+        if (e instanceof ReturnSignal) return e.value;
+        throw e;
+      } finally {
+        this.depth--;
+        this.variables = saved;
+      }
+    }
+
+    truthy(v) {
+      if (v === false || v === null || v === undefined) return false;
+      if (typeof v === 'number') return v !== 0;
+      if (typeof v === 'string') return v.length > 0;
+      return true;
+    }
+    stringify(v) {
+      if (v === true) return 'सत्य';
+      if (v === false) return 'असत्य';
+      if (v === null || v === undefined) return '';
+      if (typeof v === 'number') return String(v);
+      if (Array.isArray(v)) return '[' + v.map(x => this.stringify(x)).join(', ') + ']';
+      return String(v);
+    }
+  }
+
+  // ============================================================
+  // TURTLE GRAPHICS
+  // ============================================================
+  class Turtle {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.reset();
+    }
+    reset() {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.x = this.canvas.width / 2;
+      this.y = this.canvas.height / 2;
+      this.angle = 0;
+      this.penDown = true;
+      this.color = '#9cff6b';
+      this.ctx.lineWidth = 2;
+      this.ctx.lineCap = 'round';
+      this.ctx.lineJoin = 'round';
+      this.drawTurtle();
+    }
+    forward(d) {
+      const rad = this.angle * Math.PI / 180;
+      const nx = this.x + Math.cos(rad) * d;
+      const ny = this.y + Math.sin(rad) * d;
+      if (this.penDown) {
+        this.ctx.strokeStyle = this.color;
+        this.ctx.beginPath();
+        this.ctx.moveTo(this.x, this.y);
+        this.ctx.lineTo(nx, ny);
+        this.ctx.stroke();
+      }
+      this.x = nx; this.y = ny;
+      this.drawTurtle();
+    }
+    right(deg) { this.angle += deg; this.drawTurtle(); }
+    left(deg) { this.angle -= deg; this.drawTurtle(); }
+    setColor(c) { this.color = c; this.drawTurtle(); }
+    clear() {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.drawTurtle();
+    }
+    drawTurtle() {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle * Math.PI / 180);
+      // body
+      ctx.fillStyle = '#ffd86b';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // head
+      ctx.beginPath();
+      ctx.arc(13, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // shell detail
+      ctx.strokeStyle = '#8a5a20';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8, 6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // eye
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(15, -2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ============================================================
+  // FACADE
+  // ============================================================
+  function compile(src) {
+    const lexer = new Lexer(src);
+    const tokens = lexer.tokenize();
+    const parser = new Parser(tokens);
+    return parser.parse();
+  }
+
+  function run(src, options = {}) {
+    try {
+      const ast = compile(src);
+      const evaluator = new Evaluator(options);
+      const output = evaluator.run(ast);
+      return { ok: true, output, variables: evaluator.variables, steps: evaluator.steps };
+    } catch (e) {
+      if (e instanceof HindiError) {
+        return { ok: false, error: e.hindiMessage, line: e.line };
+      }
+      return { ok: false, error: 'अज्ञात त्रुटि: ' + e.message, line: 0 };
+    }
+  }
+
+  global.Devanagari = {
+    Lexer, Parser, Evaluator, Turtle, HindiError,
+    compile, run, T, KEYWORDS, TURTLE_KEYWORDS, BANNED_ENGLISH, COLOR_MAP
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ============================================================
+ * UI CONTROLLER
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  const D = window.Devanagari;
+  const codeEl = document.getElementById('code');
+  const lineNumbers = document.getElementById('lineNumbers');
+  const highlightLine = document.getElementById('highlightLine');
+  const outputEl = document.getElementById('output');
+  const keywordBar = document.getElementById('keywordBar');
+  const runBtn = document.getElementById('runBtn');
+  const slowBtn = document.getElementById('slowBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const examBtn = document.getElementById('examBtn');
+  const examBanner = document.getElementById('examBanner');
+  const examExitBtn = document.getElementById('examExitBtn');
+  const presetSelect = document.getElementById('presetSelect');
+  const translitToggle = document.getElementById('translitToggle');
+  const statusText = document.getElementById('statusText');
+  const statusBadge = document.getElementById('statusBadge');
+  const lineColInfo = document.getElementById('lineColInfo');
+  const varsPanel = document.getElementById('varsPanel');
+  const canvas = document.getElementById('turtleCanvas');
+
+  // ---------- Turtle setup ----------
+  const turtle = new D.Turtle(canvas);
+  function sizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(150, Math.floor(rect.height));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      turtle.reset();
+    }
+  }
+  window.addEventListener('resize', sizeCanvas);
+  setTimeout(sizeCanvas, 50);
+  setTimeout(sizeCanvas, 300);
+
+  // ---------- Keyword bar ----------
+  const KEYWORD_BUTTONS = [
+    { label: 'मान', text: 'मान ', cls: '' },
+    { label: 'लिखें', text: 'लिखें ', cls: '' },
+    { label: 'पूछें', text: 'पूछें ', cls: '' },
+    { label: 'अगर', text: 'अगर (', cls: '' },
+    { label: 'अन्यथा', text: '} अन्यथा {', cls: '' },
+    { label: 'जब तक', text: 'जब तक (', cls: '' },
+    { label: 'दोहराएं', text: 'दोहराएं (', cls: '' },
+    { label: 'कार्य', text: 'कार्य ', cls: '' },
+    { label: 'वापस', text: 'वापस ', cls: '' },
+    { label: 'सूची', text: 'सूची(', cls: '' },
+    { label: 'सत्य', text: 'सत्य', cls: '' },
+    { label: 'असत्य', text: 'असत्य', cls: '' },
+    { label: 'और', text: ' और ', cls: '' },
+    { label: 'या', text: ' या ', cls: '' },
+    { label: 'आगे', text: 'आगे(', cls: 'turtle' },
+    { label: 'पीछे', text: 'पीछे(', cls: 'turtle' },
+    { label: 'दाएं', text: 'दाएं(', cls: 'turtle' },
+    { label: 'बाएं', text: 'बाएं(', cls: 'turtle' },
+    { label: 'रंग', text: 'रंग("', cls: 'turtle' },
+    { label: 'साफ', text: 'साफ करें', cls: 'turtle' },
+    { label: 'लाल', text: '"लाल")', cls: 'turtle' },
+    { label: 'नीला', text: '"नीला")', cls: 'turtle' },
+    { label: 'हरा', text: '"हरा")', cls: 'turtle' },
+    { label: 'पीला', text: '"पीला")', cls: 'turtle' },
+    { label: 'काला', text: '"काला")', cls: 'turtle' },
+    { label: '()', text: '()', cls: 'sym' },
+    { label: '{}', text: '{}', cls: 'sym' },
+    { label: '" "', text: '""', cls: 'sym' },
+    { label: '=', text: ' = ', cls: 'sym' },
+    { label: '+', text: ' + ', cls: 'sym' },
+    { label: '-', text: ' - ', cls: 'sym' },
+    { label: '०', text: '०', cls: 'num' },
+    { label: '१', text: '१', cls: 'num' },
+    { label: '२', text: '२', cls: 'num' },
+    { label: '३', text: '३', cls: 'num' },
+    { label: '४', text: '४', cls: 'num' },
+    { label: '५', text: '५', cls: 'num' },
+    { label: '६', text: '६', cls: 'num' },
+    { label: '७', text: '७', cls: 'num' },
+    { label: '८', text: '८', cls: 'num' },
+    { label: '९', text: '९', cls: 'num' }
+  ];
+
+  KEYWORD_BUTTONS.forEach(kb => {
+    const b = document.createElement('button');
+    b.className = 'kw-btn ' + kb.cls;
+    b.textContent = kb.label;
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      insertAtCursor(kb.text);
+      codeEl.focus();
+    });
+    keywordBar.appendChild(b);
+  });
+
+  function insertAtCursor(text) {
+    const start = codeEl.selectionStart;
+    const end = codeEl.selectionEnd;
+    const before = codeEl.value.substring(0, start);
+    const after = codeEl.value.substring(end);
+    codeEl.value = before + text + after;
+    const newPos = start + text.length;
+    codeEl.selectionStart = codeEl.selectionEnd = newPos;
+    updateLineNumbers();
+  }
+
+  // ---------- Line numbers ----------
+  function updateLineNumbers() {
+    const lines = codeEl.value.split('\n').length;
+    let out = '';
+    for (let i = 1; i <= lines; i++) out += i + '\n';
+    lineNumbers.textContent = out;
+  }
+  codeEl.addEventListener('input', updateLineNumbers);
+  codeEl.addEventListener('scroll', () => {
+    lineNumbers.scrollTop = codeEl.scrollTop;
+  });
+
+  // ---------- Cursor position ----------
+  function updateCursorInfo() {
+    const pos = codeEl.selectionStart;
+    const upTo = codeEl.value.substring(0, pos);
+    const lines = upTo.split('\n');
+    const line = lines.length;
+    const col = lines[lines.length - 1].length + 1;
+    lineColInfo.textContent = `पंक्ति ${line}, स्तंभ ${col}`;
+  }
+  codeEl.addEventListener('keyup', updateCursorInfo);
+  codeEl.addEventListener('click', updateCursorInfo);
+  codeEl.addEventListener('input', updateCursorInfo);
+
+  // ---------- Phonetic transliteration ----------
+  const TRANSLIT_MAP = {
+    'agar': 'अगर', 'likhen': 'लिखें', 'likho': 'लिखें', 'likhna': 'लिखें',
+    'maan': 'मान', 'man': 'मान', 'maan ': 'मान ',
+    'poochhen': 'पूछें', 'puchen': 'पूछें', 'pucho': 'पूछें',
+    'anyatha': 'अन्यथा', 'anytha': 'अन्यथा',
+    'jab': 'जब', 'tak': 'तक', 'jabtak': 'जब तक',
+    'doharaen': 'दोहराएं', 'dohrayen': 'दोहराएं', 'repeat': 'दोहराएं',
+    'karya': 'कार्य', 'wapas': 'वापस', 'waps': 'वापस',
+    'soochi': 'सूची', 'suchi': 'सूची',
+    'satya': 'सत्य', 'asatya': 'असत्य',
+    'aur': 'और', 'ya': 'या', 'nahi': 'नहीं',
+    'aage': 'आगे', 'peeche': 'पीछे', 'piche': 'पीछे',
+    'daaye': 'दाएं', 'daye': 'दाएं', 'baaye': 'बाएं', 'baye': 'बाएं',
+    'rang': 'रंग', 'saaf': 'साफ', 'saf': 'साफ',
+    'laal': 'लाल', 'lal': 'लाल', 'neela': 'नीला', 'nila': 'नीला',
+    'hara': 'हरा', 'peela': 'पीला', 'pila': 'पीला', 'kaala': 'काला', 'kala': 'काला',
+    'safed': 'सफेद', 'narangi': 'नारंगी', 'gulabi': 'गुलाबी',
+    'lambai': 'लंबाई', 'purnank': 'पूर्णांक', 'vargmul': 'वर्गमूल',
+    'nirapeksh': 'निरपेक्ष', 'sankhya': 'संख्या', 'paath': 'पाठ', 'path': 'पाठ',
+    'sahi': 'सत्य', 'galat': 'असत्य',
+    'shuru': 'शुरू', 'samapt': 'समाप्त', 'karo': 'करें', 'karen': 'करें'
+  };
+
+  codeEl.addEventListener('input', (e) => {
+    if (!translitToggle.checked) return;
+    // Only convert on space
+    const pos = codeEl.selectionStart;
+    if (pos === 0) return;
+    const before = codeEl.value.substring(0, pos);
+    if (!before.endsWith(' ')) return;
+    // find the word before the space
+    const trimmed = before.substring(0, before.length - 1);
+    const lastSpaceIdx = Math.max(trimmed.lastIndexOf(' '), trimmed.lastIndexOf('\n'));
+    const word = trimmed.substring(lastSpaceIdx + 1).toLowerCase();
+    if (!word) return;
+    if (TRANSLIT_MAP[word]) {
+      const replacement = TRANSLIT_MAP[word] + ' ';
+      const newBefore = before.substring(0, before.length - 1 - word.length) + replacement;
+      codeEl.value = newBefore + codeEl.value.substring(pos);
+      const newPos = newBefore.length;
+      codeEl.selectionStart = codeEl.selectionEnd = newPos;
+      updateLineNumbers();
+      updateCursorInfo();
+    }
+  });
+
+  // ---------- Output helpers ----------
+  function clearOutput() { outputEl.innerHTML = ''; }
+  function printLine(text, cls) {
+    const div = document.createElement('div');
+    div.className = 'line' + (cls ? ' ' + cls : '');
+    div.textContent = text;
+    outputEl.appendChild(div);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+  function printError(text) {
+    const div = document.createElement('div');
+    div.className = 'error';
+    div.textContent = '⛔ ' + text;
+    outputEl.appendChild(div);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  function setStatus(text, cls) {
+    statusText.textContent = text;
+    statusText.className = cls || '';
+  }
+  function setBadge(text, cls) {
+    statusBadge.textContent = text;
+    statusBadge.className = 'badge' + (cls ? ' ' + cls : '');
+  }
+
+  // ---------- Highlight line ----------
+  function highlightLineNum(lineNum) {
+    if (!lineNum || lineNum < 1) { highlightLine.style.display = 'none'; return; }
+    const lineHeight = 21.7;
+    highlightLine.style.top = ((lineNum - 1) * lineHeight + 12) + 'px';
+    highlightLine.style.display = 'block';
+    // also highlight in the textarea visually by scroll
+    const scrollTop = codeEl.scrollTop;
+    const lineTop = (lineNum - 1) * lineHeight + 12;
+    const viewTop = scrollTop;
+    const viewBottom = scrollTop + codeEl.clientHeight;
+    if (lineTop < viewTop) codeEl.scrollTop = lineTop - 20;
+    else if (lineTop + lineHeight > viewBottom) codeEl.scrollTop = lineTop + lineHeight - codeEl.clientHeight + 30;
+  }
+  function clearHighlight() {
+    highlightLine.style.display = 'none';
+  }
+
+  // ---------- Vars panel ----------
+  function updateVarsPanel(vars) {
+    const keys = Object.keys(vars).filter(k => !k.startsWith('__'));
+    if (keys.length === 0) {
+      varsPanel.textContent = 'चर: —';
+      return;
+    }
+    varsPanel.innerHTML = '';
+    keys.forEach(k => {
+      const span = document.createElement('span');
+      span.className = 'var';
+      const b = document.createElement('b');
+      b.textContent = k;
+      span.appendChild(b);
+      span.appendChild(document.createTextNode(' = ' + formatVar(vars[k])));
+      varsPanel.appendChild(span);
+    });
+  }
+  function formatVar(v) {
+    if (v === true) return 'सत्य';
+    if (v === false) return 'असत्य';
+    if (Array.isArray(v)) return '[' + v.join(', ') + ']';
+    return String(v);
+  }
+
+  // ---------- Run ----------
+  let isRunning = false;
+
+  function runProgram(slow) {
+    if (isRunning) return;
+    isRunning = true;
+    clearOutput();
+    clearHighlight();
+    updateVarsPanel({});
+    setStatus('चल रहा है…', 'ok');
+    setBadge('चल रहा है…', 'ok');
+
+    // Pre-check: empty code
+    if (!codeEl.value.trim()) {
+      printLine('कोड खाली है। कृपया कुछ हिंदी कोड लिखें।', 'info');
+      setStatus('तैयार', '');
+      setBadge('तैयार', '');
+      isRunning = false;
+      return;
+    }
+
+    // Reset turtle for fresh run
+    turtle.reset();
+
+    // Build options
+    const opts = {
+      turtle: turtle,
+      onPrint: (text) => printLine(text, 'line'),
+      maxSteps: 2_000_000,
+      maxDepth: 200
+    };
+
+    if (!slow) {
+      const result = D.run(codeEl.value, opts);
+      if (result.ok) {
+        setStatus(`✓ पूर्ण — ${result.steps} चरण`, 'ok');
+        setBadge('पूर्ण', 'ok');
+        updateVarsPanel(result.variables);
+      } else {
+        printError(result.error);
+        setStatus('त्रुटि — पंक्ति ' + result.line, 'err');
+        setBadge('त्रुटि', 'err');
+        highlightLineNum(result.line);
+      }
+      isRunning = false;
+    } else {
+      // Slow mode: re-execute line by line using onStep to pause
+      runSlowProgram(opts);
+    }
+  }
+
+  // Slow mode implementation: use a custom evaluator loop with pauses.
+  function runSlowProgram(opts) {
+    // We compile once, then walk top-level statements one at a time,
+    // pausing between them. For simplicity we re-compile per statement
+    // by wrapping code slices — but that's complex. Instead we use
+    // a "paused evaluator" approach with a queue.
+    let ast;
+    try {
+      ast = D.compile(codeEl.value);
+    } catch (e) {
+      printError(e.hindiMessage || e.message);
+      setStatus('त्रुटि', 'err');
+      setBadge('त्रुटि', 'err');
+      if (e.line) highlightLineNum(e.line);
+      isRunning = false;
+      return;
+    }
+
+    const evaluator = new D.Evaluator({
+      turtle: turtle,
+      onPrint: (text) => printLine(text, 'line'),
+      maxSteps: 2_000_000,
+      maxDepth: 200
+    });
+
+    const statements = ast.body;
+    let idx = 0;
+
+    function step() {
+      if (idx >= statements.length) {
+        clearHighlight();
+        updateVarsPanel(evaluator.variables);
+        setStatus('✓ धीरे निष्पादन पूर्ण', 'ok');
+        setBadge('पूर्ण', 'ok');
+        isRunning = false;
+        return;
+      }
+      const stmt = statements[idx];
+      try {
+        highlightLineNum(stmt.line);
+        evaluator.execStatement(stmt);
+        updateVarsPanel(evaluator.variables);
+        idx++;
+        setTimeout(step, 500);
+      } catch (e) {
+        if (e instanceof D.HindiError) {
+          printError(e.hindiMessage);
+          setStatus('त्रुटि — पंक्ति ' + e.line, 'err');
+          setBadge('त्रुटि', 'err');
+          highlightLineNum(e.line);
+        } else if (e && e.message) {
+          printError('त्रुटि: ' + e.message);
+          setStatus('त्रुटि', 'err');
+          setBadge('त्रुटि', 'err');
+        }
+        isRunning = false;
+      }
+    }
+    setTimeout(step, 300);
+  }
+
+  runBtn.addEventListener('click', () => runProgram(false));
+  slowBtn.addEventListener('click', () => runProgram(true));
+
+  clearBtn.addEventListener('click', () => {
+    clearOutput();
+    clearHighlight();
+    updateVarsPanel({});
+    setStatus('तैयार', '');
+    setBadge('तैयार', '');
+  });
+
+  // ---------- Presets ----------
+  const PRESETS = {
+    hello: `// १. नमस्ते और गणित
+मान नाम = "भारत"
+लिखें "नमस्ते " + नाम
+लिखें "गणित: ५ + ३ = " + (५ + ३)
+मान क = १०
+मान ख = २०
+लिखें "योग: " + (क + ख)
+लिखें "गुणा: " + (क * ख)
+`,
+    table: `// २. पहाड़ा जनरेटर — ५ का पहाड़ा
+मान आधार = ५
+मान i = १
+जब तक (i <= १०) {
+    लिखें आधार + " × " + i + " = " + (आधार * i)
+    i = i + १
+}
+लिखें "पहाड़ा पूर्ण!"
+`,
+    square: `// ३. रंगीन वर्ग — कछुआ चित्रकला
+रंग("हरा")
+दोहराएं (४) {
+    आगे(१००)
+    दाएं(९०)
+}
+लिखें "वर्ग बन गया!"
+`
+  };
+
+  presetSelect.addEventListener('change', () => {
+    const key = presetSelect.value;
+    if (!key) return;
+    codeEl.value = PRESETS[key];
+    updateLineNumbers();
+    updateCursorInfo();
+    codeEl.focus();
+    presetSelect.value = '';
+  });
+
+  // ---------- Exam mode ----------
+  let examActive = false;
+  let savedPasteHandler = null;
+
+  examBtn.addEventListener('click', () => {
+    examActive = true;
+    examBanner.classList.add('active');
+    // fullscreen
+    try {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+    // block paste
+    codeEl.setAttribute('data-old-onpaste', codeEl.onpaste || '');
+    codeEl.onpaste = (e) => {
+      e.preventDefault();
+      printLine('परीक्षा मोड में पेस्ट अक्षम है। कृपया स्वयं कोड लिखें।', 'info');
+      return false;
+    };
+    codeEl.oncopy = (e) => { e.preventDefault(); return false; };
+    codeEl.oncut = (e) => { e.preventDefault(); return false; };
+    codeEl.oncontextmenu = (e) => { e.preventDefault(); return false; };
+    // block drag-drop
+    codeEl.ondrop = (e) => { e.preventDefault(); return false; };
+    codeEl.ondragover = (e) => { e.preventDefault(); return false; };
+    // blur on tab switch warning
+    document.addEventListener('visibilitychange', examVisibilityHandler);
+    setStatus('परीक्षा मोड सक्रिय — केवल कोडिंग', 'err');
+  });
+
+  function examVisibilityHandler() {
+    if (examActive && document.hidden) {
+      printLine('⚠️ परीक्षा मोड: टैब बदलना वर्जित है!', 'info');
+    }
+  }
+
+  examExitBtn.addEventListener('click', () => {
+    examActive = false;
+    examBanner.classList.remove('active');
+    try {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } catch (e) {}
+    codeEl.onpaste = null;
+    codeEl.oncopy = null;
+    codeEl.oncut = null;
+    codeEl.oncontextmenu = null;
+    codeEl.ondrop = null;
+    codeEl.ondragover = null;
+    document.removeEventListener('visibilitychange', examVisibilityHandler);
+    setStatus('परीक्षा मोड बंद', '');
+  });
+
+  // ---------- Keyboard shortcuts ----------
+  codeEl.addEventListener('keydown', (e) => {
+    // Tab inserts two spaces
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      insertAtCursor('  ');
+    }
+    // Ctrl/Cmd + Enter → run
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      runProgram(false);
+    }
+  });
+
+  // ---------- Initial content ----------
+  codeEl.value = PRESETS.hello;
+  updateLineNumbers();
+  updateCursorInfo();
+  printLine('DEVANAGARI में स्वागत है!', 'info');
+  printLine('हिंदी में कोड लिखें और "चलाएं" दबाएं।', 'info');
+  printLine('उदाहरण चुनें → १, २, ३', 'info');
+  setStatus('तैयार', '');
+  setBadge('तैयार', '');
+})();
+</script>
+</body>
+</html>
